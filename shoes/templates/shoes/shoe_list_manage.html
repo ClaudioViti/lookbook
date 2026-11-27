@@ -526,7 +526,8 @@ html {
       .flip > img {
         display: block;
         grid-area: 1 / 1;
-        transition: opacity 0.45s ease-in-out;
+        /* mantiene anche l'animazione di larghezza dei bottoni "+" / "-" (prima: transition: all 0.2s) */
+        transition: opacity 0.45s ease-in-out, width 0.2s, height 0.2s, filter 0.2s;
       }
       .flip > img:nth-of-type(2) {
         display: block;   /* piu' specifico della regola di base ".flip img:nth-of-type(2)" */
@@ -551,7 +552,8 @@ html {
       .flip > img {
         display: block;
         grid-area: 1 / 1;
-        transition: opacity 0.9s ease-in-out;
+        /* mantiene anche l'animazione di larghezza dei bottoni "+" / "-" (prima: transition: all 0.2s) */
+        transition: opacity 0.9s ease-in-out, width 0.2s, height 0.2s, filter 0.2s;
         -webkit-user-drag: none;
         -webkit-touch-callout: none;   /* niente anteprima/menu dell'immagine su iOS */
       }

@@ -444,6 +444,16 @@ input, textarea, select {
       cursor: pointer;
     }
     
+    /* Icona ingranaggio: SVG usato come maschera, cosi' prende il colore del testo (rosa in hover) */
+    .gear-icon {
+      display: inline-block;
+      width: 15px;
+      height: 15px;
+      background-color: currentColor;
+      -webkit-mask: var(--gear) center / contain no-repeat;
+      mask: var(--gear) center / contain no-repeat;
+    }
+
     .dropdown-content a:hover {
       background-color: #ddd;
       color: black;
@@ -571,7 +581,8 @@ input, textarea, select {
       .flip > img {
         display: block;
         grid-area: 1 / 1;
-        transition: opacity 0.45s ease-in-out;
+        /* mantiene anche l'animazione di larghezza dei bottoni "+" / "-" (prima: transition: all 0.2s) */
+        transition: opacity 0.45s ease-in-out, width 0.2s, height 0.2s, filter 0.2s;
       }
       .flip > img:nth-of-type(2) {
         display: block;   /* piu' specifico della regola di base ".flip img:nth-of-type(2)" */
@@ -596,7 +607,8 @@ input, textarea, select {
       .flip > img {
         display: block;
         grid-area: 1 / 1;
-        transition: opacity 0.9s ease-in-out;
+        /* mantiene anche l'animazione di larghezza dei bottoni "+" / "-" (prima: transition: all 0.2s) */
+        transition: opacity 0.9s ease-in-out, width 0.2s, height 0.2s, filter 0.2s;
         -webkit-user-drag: none;
         -webkit-touch-callout: none;   /* niente anteprima/menu dell'immagine su iOS */
       }
@@ -969,7 +981,7 @@ main { display: grid; place-content: center; }
         <input type="checkbox" id="menu-toggler-gear" style="display:none">
         <label class="dropbtn" for="menu-toggler-gear">
 		  
-          <img width="15" height="15" src="{% static 'gear-icon.svg' %}">
+          <span class="gear-icon" style="--gear: url('{% static 'gear-icon.svg' %}')"></span>
         </label>
           
 				 
