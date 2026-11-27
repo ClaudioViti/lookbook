@@ -2,24 +2,23 @@
 {% load static %}
 <link rel="icon" type="image/png" href="{% static 'favicon.svg' %}">
 <link rel="apple-touch-icon-precomposed" href="{% static 'non2.png' %}"/>
-<meta name="viewport" content="width=500, initial-scale=1" />
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no" />
 {% load shoes_extras %}
 <style>
+/* Niente zoom da smartphone: scroll consentito, pinch e doppio tap no. */
+html {
+  touch-action: pan-x pan-y;
+}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+/* Solo touch (smartphone/tablet): niente selezione del testo ne' menu di callout al tocco prolungato. */
+@media (hover: none) and (pointer: coarse) {
+  html, body {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+  img { -webkit-user-drag: none; }
+}
 
 /* Basic styling */
 
@@ -178,15 +177,52 @@
 .topnav {
   overflow: hidden;
   background-color: #333;
+  display: flex;          /* i link si allungano a tutta l'altezza: lo sfondo hover copre l'intera barra */
 }
 
 .topnav a {
   float: left;
   color: #f2f2f2;
   text-align: center;
-  padding: 20px 20px;
+  padding: 14px 16px;
   text-decoration: none;
-  font-size: 15px;
+  font-size: 17px;
+}
+
+/* Icona "refresh" piu' grande. Il link resta a 17px come "Close" (quindi stessa altezza, qualunque
+   sia il font del dispositivo); a ingrandire il simbolo e' lo <span> interno, con line-height 0
+   cosi' non allarga la riga e la barra non cresce. */
+.topnav a.refresh {
+  display: flex;
+  align-items: center;
+}
+.topnav a.refresh .refresh-glyph {
+  font-size: 30px;
+  line-height: 0;
+  vertical-align: middle;
+  position: relative;
+  top: 4px;               /* centra otticamente il simbolo nella barra, come il testo di "Close" */
+}
+
+/* Smartphone: stessa altezza della barra di shoe_list.html (li' la riga e' alta 18px sotto i 600px). */
+@media screen and (max-width: 600px) {
+  .topnav a {
+    line-height: 18px;
+  }
+}
+
+/* Messaggio "No favourites": centrato nello schermo, senza intercettare i tocchi. */
+.empty-msg {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  pointer-events: none;
 }
 
 .topnav a:hover {
@@ -248,11 +284,15 @@ color: rgb(187, 0, 0);
 {% endfor %}
 
 
+
+.fav-details summary { cursor:pointer; padding:14px 8px; -webkit-tap-highlight-color:transparent; }
+.submit-bar { display:block; width:100%; box-sizing:border-box; margin-top:10px; border:none; border-radius:0; background-color:#333; color:#f2f2f2; font-family:inherit; font-size:20px; padding:18px 16px; text-align:center; cursor:pointer; -webkit-appearance:none; appearance:none; }
+.submit-bar:hover, .submit-bar:active { background-color:#ddd; color:black; }
 </style>
 
 <div class="topnav">
   <a style="cursor: pointer;" onclick="windowClose();">Close</a>
-  <a style="cursor: pointer;" onClick="window.location.reload();">&#x21ba;</a>
+  <a class="refresh" style="cursor: pointer;" onClick="window.location.reload();" aria-label="Refresh"><span class="refresh-glyph">&#x21ba;</span></a>
   </div>
 
 <section class="lookbook">
@@ -342,9 +382,6 @@ color: rgb(187, 0, 0);
         
         {% endwith %}
         
-        {% empty %}
-        <p style="text-align:center; margin-top: 100%">No favourites</p>
-        
         {% endfor %}
         
       </table>
@@ -386,8 +423,8 @@ color: rgb(187, 0, 0);
             <td>
                 {{ form.id }}
                 <div class="fieldWrapper">
-                  <details>
-                    
+                  <details class="fav-details">
+                    <summary>Details</summary>
                     {{ form.favourite_user }}
                   </details>
                   
@@ -405,18 +442,19 @@ color: rgb(187, 0, 0);
             
             
           {% endwith %}
-            {% empty %}
-            <p style="text-align:center; margin-top: 100%">No favourites</p>
-            
             {% endfor %}
             
           </table>
-          <input style="margin-top:10px" type="submit" value="Submit">
+          {% if object_list %}
+          <input class="submit-bar" type="submit" value="Submit">
+          {% endif %}
         </form>
           {% endif %}
-          
-    
-    
+
+    {% if not object_list %}
+    <div class="empty-msg">No favourites</div>
+    {% endif %}
+
   </section>
   
   
@@ -446,6 +484,17 @@ color: rgb(187, 0, 0);
       window.opener.document.functionToBeCalledFromChildWindow('my task is over you can proceed');
     }
   </script> 
+
+<script>
+  // Safari su iPhone ignora user-scalable=no / maximum-scale: blocco a mano il pinch.
+  // Il doppio tap lo ferma touch-action (vedi CSS), senza perdere i tap ravvicinati.
+  ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (name) {
+    document.addEventListener(name, function (e) { e.preventDefault(); });
+  });
+  document.addEventListener('touchmove', function (e) {
+    if (e.touches.length > 1) e.preventDefault();      // pinch con due dita
+  }, { passive: false });
+</script>
 
 <script language="javascript" type="text/javascript">
   function windowClose() {
