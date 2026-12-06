@@ -1,4 +1,5 @@
 from django.db import models
+import datetime
 
 # Create your models here.
 
@@ -160,7 +161,7 @@ class Shoe(models.Model):
     lining_material = models.CharField(max_length=30, choices=MATERIAL_CHOICES, blank=True, null=True)
     upper_material = models.CharField(max_length=30, choices=MATERIAL_CHOICES, blank=True, null=True)
     season = models.CharField(max_length=20, choices=SEAS_CHOICES, blank=True, null=True)
-    year = models.IntegerField(default=2027)
+    year = models.IntegerField(default=datetime.date.today().year)
     comfort = models.IntegerField(choices=COMFORT_CHOICES, blank=True, null=True)
     plant_fit = models.CharField(max_length=30, choices=PLANT_FIT_CHOICES, blank=True, null=True)
     state = models.CharField(max_length=30, choices=STATE_CHOICES, blank=True, null=True)
