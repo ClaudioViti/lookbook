@@ -1,76 +1,94 @@
-{% load thumbnail %}
-{% load static %}
-<link rel="icon" type="image/png" href="{% static 'favicon.svg' %}">
-<link rel="apple-touch-icon-precomposed" href="{% static 'non2.png' %}"/>
-<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no">
-<style>html { touch-action: pan-x pan-y; }</style>
-<script>
-(function () {
-  ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (n) {
-    document.addEventListener(n, function (e) { e.preventDefault(); });
-  });
-  document.addEventListener('touchmove', function (e) {
-    if (e.touches.length > 1) e.preventDefault();
-  }, { passive: false });
-})();
-</script>
-<style>
-    table {
-    border-collapse:collapse
-    }
-    td, th {
-    border:1px solid #ddd;
-    padding:8px;
-    }
+{% load thumbnail %} {% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <title>Images</title>
+  <link rel="icon" type="image/png" href="{% static 'favicon.svg' %}">
+  <link rel="apple-touch-icon-precomposed" href="{% static 'non2.png' %}">
+  <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no">
+  <style>html { touch-action: pan-x pan-y; }</style>
+  <script>
+  (function () {
+    ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (n) {
+      document.addEventListener(n, function (e) { e.preventDefault(); });
+    });
+    document.addEventListener('touchmove', function (e) {
+      if (e.touches.length > 1) e.preventDefault();
+    }, { passive: false });
+  })();
+  </script>
+  <style>
+      table {
+      border-collapse:collapse
+      }
+      td, th {
+      border:1px solid #ddd;
+      padding:8px;
+      }
     
   
-    body {
-  margin: 0;
-  font-family: Arial, Helvetica, sans-serif;
-  }
-  .topnav {
-  overflow: hidden;
-  background-color: #333;
-  }
+      body {
+    margin: 0;
+    font-family: Arial, Helvetica, sans-serif;
+    }
+    .topnav {
+    overflow: hidden;
+    background-color: #333;
+    }
   
-  .topnav a {
-  float: left;
-  color: #f2f2f2;
-  text-align: center;
-  padding: 14px 16px;
-  text-decoration: none;
-  font-size: 17px;
-  }
+    .topnav a {
+    float: left;
+    color: #f2f2f2;
+    text-align: center;
+    padding: 14px 16px;
+    text-decoration: none;
+    font-size: 17px;
+    }
 
-  /* Smartphone: stessa altezza della barra di shoe_list.html */
-  @media screen and (max-width: 600px) {
-    .topnav a { line-height: 18px; }
-  }
+    /* Smartphone: stessa altezza della barra di shoe_list.html */
+    @media screen and (max-width: 600px) {
+      .topnav a { line-height: 18px; }
+    }
   
-  .topnav a:hover {
-  background-color: #ddd;
-  color: black;
-  }
+    @media (hover: hover) {
+    .topnav a:hover {
+    background-color: #ddd;
+    color: black;
+    }
+    }
+    /* touch: evidenziato solo durante il tocco */
+    .topnav a:active {
+    background-color: #ddd;
+    color: black;
+    }
   
-  .topnav a.active {
-  background-color: #04AA6D;
-  color: white;
-  }
-    </style>  
-  
-    <div class="topnav">
+    .topnav a.active {
+    background-color: #04AA6D;
+    color: white;
+    }
+      </style>
+</head>
+
+<body>
+<div class="topnav">
     <a style="cursor: pointer;" onclick="windowClose();" class="active">Close</a>
   
   </div>
 
 {% for shoeimage in shoeimages %}
-<img src="{% thumbnail shoeimage.image 500x500 crop %}"
+<img alt="Shoe image" src="{% thumbnail shoeimage.image 500x500 crop %}"
     style="width:300px;height:300px;max-width:100%;object-fit:cover;display: block; margin-left: auto; margin-right: auto;">
 {% endfor %}
 
-<script language="javascript" type="text/javascript">
+<script>
     function windowClose() {
     window.open('','_parent','');
     window.close();
     }
     </script>
+<script>document.addEventListener("touchstart", function () {}, { passive: true });</script>
+</body>
+
+</html>
