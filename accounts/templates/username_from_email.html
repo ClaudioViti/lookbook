@@ -1,6 +1,6 @@
 {% extends 'base.html' %}
 
-{% block content %}
+{% block head %}
 <style>
   table {
   border-collapse:collapse
@@ -38,13 +38,17 @@ color: black;
 background-color: #04AA6D;
 color: white;
 }
-  </style>  
+  .page-title { font-size: 1.17em; margin: 1em 0; }  /* <h1> con l'aspetto che aveva <h3> */
+</style>
+{% endblock %}
+{% block content %}
+  
 
   <div class="topnav">
   <a href="{% url 'logout' %}" class="active">Back</a>
 
 </div>
-  <h3>Forgot username</h3>
+  <h1 class="page-title">Forgot username</h1>
   <form method="post">
     {% csrf_token %}
     {{ form.as_p }}

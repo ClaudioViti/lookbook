@@ -1,270 +1,298 @@
-<html> {% load shoes_extras %} {% load static %}
-<link rel="icon" type="image/png" href="{% static 'favicon.svg' %}">
-<link rel="apple-touch-icon-precomposed" href="{% static 'non2.png' %}"/>
-<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no">
-<style>html { touch-action: pan-x pan-y; }</style>
-<script>
-(function () {
-  ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (n) {
-    document.addEventListener(n, function (e) { e.preventDefault(); });
-  });
-  document.addEventListener('touchmove', function (e) {
-    if (e.touches.length > 1) e.preventDefault();
-  }, { passive: false });
-})();
-</script>
-<style>
+{% load shoes_extras %} {% load static %}
+<!DOCTYPE html>
+<html lang="en">
 
-
-
-
-
-
-
-
-
-/* Basic styling */
-
-[type=checkbox] {
-  width: 1rem;
-  height: 1rem;
-  color: #153b3b;
-  vertical-align: middle;
-  -webkit-appearance: none;
-  background: none;
-  border: 0;
-  outline: 0;
-  flex-grow: 0;
-  border-radius: 50%;
-  background-color: #FFFFFF;
-  transition: background 300ms;
-  cursor: pointer;
-}
-
-
-/* Pseudo element for check styling */
-
-[type=checkbox]::before {
-  content: "";
-  color: transparent;
-  display: block;
-  width: inherit;
-  height: inherit;
-  border-radius: inherit;
-  border: 0;
-  background-color: transparent;
-  background-size: contain;
-  box-shadow: inset 0 0 0 1px #CCD3D8;
-}
-
-
-/* Checked */
-
-[type=checkbox]:checked {
-  background-color: currentcolor;
-}
-
-[type=checkbox]:checked::before {
-  box-shadow: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E %3Cpath d='M15.88 8.29L10 14.17l-1.88-1.88a.996.996 0 1 0-1.41 1.41l2.59 2.59c.39.39 1.02.39 1.41 0L17.3 9.7a.996.996 0 0 0 0-1.41c-.39-.39-1.03-.39-1.42 0z' fill='%23fff'/%3E %3C/svg%3E");
-}
-
-
-/* Disabled */
-
-[type=checkbox]:disabled {
-  background-color: #CCD3D8;
-  opacity: 0.84;
-  cursor: not-allowed;
-}
-
-
-/* IE */
-
-[type=checkbox]::-ms-check {
-  content: "";
-  color: transparent;
-  display: block;
-  width: inherit;
-  height: inherit;
-  border-radius: inherit;
-  border: 0;
-  background-color: transparent;
-  background-size: contain;
-  box-shadow: inset 0 0 0 1px #CCD3D8;
-}
-
-[type=checkbox]:checked::-ms-check {
-  box-shadow: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E %3Cpath d='M15.88 8.29L10 14.17l-1.88-1.88a.996.996 0 1 0-1.41 1.41l2.59 2.59c.39.39 1.02.39 1.41 0L17.3 9.7a.996.996 0 0 0 0-1.41c-.39-.39-1.03-.39-1.42 0z' fill='%23fff'/%3E %3C/svg%3E");
-}
-
-
-
-
-
-
-
-  span,
-  img {
-    vertical-align: middle;
-    font-size: 120%;
-    font-weight: bold;
-  }
-  
-  ul {
-    padding: 0;
-    list-style-type: none;
-  }
-  
-  li {
-    border-bottom: solid rgb(138, 64, 7) 1px;
-  }
-  
-  li::before {
-    content: "\2022";
-    display: inline-block;
-    width: 1em;
-  }
-  
-  .lookbook {
-    position: static;
-  }
-  
-  table {
-    width: 100%;
-    border-collapse: collapse;
-  }
-  
-  td {
-    border-bottom: 1px solid black;
-    text-align: center;
-  }
-
-
-
-
-  {% for shoe in object_list %}
-  {% if shoe|getUserState:user == 'ordered' or shoe|getUserState:user == 'delivered' or shoe|getUserState:user == 'terminated' or shoe|getUserState:user == 'busy' %}
-
-    .in_service img {
-      content: attr(attribute);
-  position: relative;
-	filter: grayscale(60%);
-  display: inline-block;
-}
-    .in_service::after {
-
-      content: attr(attribute);
-  color: rgb(187, 0, 0);
-  text-align: center;
-  position: absolute;
-  top: 0%;
-  left: 0;
-  width: 100%;
-  transform: translate(0, -50%);
-  margin-top: 50%;
-}
-
-{% endif %}
-
-{% if shoe|getUserState:user  == 'just finished' %}
-
-.ordered img {
-position: relative;
-filter: grayscale(60%);
-display: inline-block;
-}
-.ordered::after {
-
-content: '{{ shoe|getUserState:user }}';
-color: rgb(187, 0, 0);
-  text-align: center;
-  position: absolute;
-  top: 0%;
-  left: 0;
-  width: 100%;
-  transform: translate(0, -50%);
-  margin-top: 50%;
-}
-
-{% endif %}
-{% endfor %}
-
-body {
-  margin: 0;
-  font-family: Arial, Helvetica, sans-serif;
-}
-.topnav {
-  overflow: hidden;
-  background-color: #333;
-  display: flex;
-}
-
-.topnav a {
-  float: left;
-  color: #f2f2f2;
-  text-align: center;
-  padding: 14px 16px;
-  text-decoration: none;
-  font-size: 17px;
-}
-
-.topnav a.refresh { display: flex; align-items: center; }
-.topnav a.refresh .refresh-glyph {
-  font-size: 30px;
-  line-height: 0;
-  vertical-align: middle;
-  position: relative;
-  top: 4px;
-}
-
-/* Smartphone: stessa altezza della barra di shoe_list.html */
-@media screen and (max-width: 600px) {
-  .topnav a { line-height: 18px; }
-}
-
-/* Solo touch: niente selezione del testo ne' callout al tocco prolungato */
-@media (hover: none) and (pointer: coarse) {
-  html, body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
-  img { -webkit-user-drag: none; }
-}
-
-/* Messaggio di lista vuota centrato nello schermo */
-.empty-msg {
-  position: fixed; top: 0; right: 0; bottom: 0; left: 0;
-  display: flex; align-items: center; justify-content: center;
-  text-align: center; pointer-events: none;
-}
-
-.submit-bar {
-  display: block; width: 100%; box-sizing: border-box; margin-top: 10px;
-  border: none; border-radius: 0; background-color: #333; color: #f2f2f2;
-  font-family: inherit; font-size: 20px; padding: 18px 16px; text-align: center;
-  cursor: pointer; -webkit-appearance: none; appearance: none;
-}
-.submit-bar:hover, .submit-bar:active { background-color: #ddd; color: black; }
-
-.topnav a:hover {
-  background-color: #ddd;
-  color: black;
-}
-
-.topnav a.active {
-  background-color: #04AA6D;
-  color: white;
-}
+<head>
+  <meta charset="utf-8">
+  <title>Cart</title>
+  <link rel="icon" type="image/png" href="{% static 'favicon.svg' %}">
+  <link rel="apple-touch-icon-precomposed" href="{% static 'non2.png' %}">
+  <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no">
+  <style>html { touch-action: pan-x pan-y; }
+  /* Era un <dl> (margine 1em, ignorato dal browser solo all'inizio della cella) */
+  .cart-user { margin: 1em 0; }
+  .cart-user:first-child { margin-top: 0; }
+  /* Con il DOCTYPE (standards mode) restano margini che la modalita' quirks ignorava: azzerati/ripristinati per mantenere il layout di prima */
+  td > :first-child { margin-top: 0; }
+  form { margin-bottom: 1em; }
+  textarea { vertical-align: top; }
 </style>
+  <script>
+  (function () {
+    ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (n) {
+      document.addEventListener(n, function (e) { e.preventDefault(); });
+    });
+    document.addEventListener('touchmove', function (e) {
+      if (e.touches.length > 1) e.preventDefault();
+    }, { passive: false });
+  })();
+  </script>
+  <style>
 
+
+
+
+
+
+
+
+
+  /* Basic styling */
+
+  [type=checkbox] {
+    width: 1rem;
+    height: 1rem;
+    color: #153b3b;
+    vertical-align: middle;
+    -webkit-appearance: none;
+    background: none;
+    border: 0;
+    outline: 0;
+    flex-grow: 0;
+    border-radius: 50%;
+    background-color: #FFFFFF;
+    transition: background 300ms;
+    cursor: pointer;
+  }
+
+
+  /* Pseudo element for check styling */
+
+  [type=checkbox]::before {
+    content: "";
+    color: transparent;
+    display: block;
+    width: inherit;
+    height: inherit;
+    border-radius: inherit;
+    border: 0;
+    background-color: transparent;
+    background-size: contain;
+    box-shadow: inset 0 0 0 1px #CCD3D8;
+  }
+
+
+  /* Checked */
+
+  [type=checkbox]:checked {
+    background-color: currentcolor;
+  }
+
+  [type=checkbox]:checked::before {
+    box-shadow: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E %3Cpath d='M15.88 8.29L10 14.17l-1.88-1.88a.996.996 0 1 0-1.41 1.41l2.59 2.59c.39.39 1.02.39 1.41 0L17.3 9.7a.996.996 0 0 0 0-1.41c-.39-.39-1.03-.39-1.42 0z' fill='%23fff'/%3E %3C/svg%3E");
+  }
+
+
+  /* Disabled */
+
+  [type=checkbox]:disabled {
+    background-color: #CCD3D8;
+    opacity: 0.84;
+    cursor: not-allowed;
+  }
+
+
+  /* IE */
+
+  [type=checkbox]::-ms-check {
+    content: "";
+    color: transparent;
+    display: block;
+    width: inherit;
+    height: inherit;
+    border-radius: inherit;
+    border: 0;
+    background-color: transparent;
+    background-size: contain;
+    box-shadow: inset 0 0 0 1px #CCD3D8;
+  }
+
+  [type=checkbox]:checked::-ms-check {
+    box-shadow: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E %3Cpath d='M15.88 8.29L10 14.17l-1.88-1.88a.996.996 0 1 0-1.41 1.41l2.59 2.59c.39.39 1.02.39 1.41 0L17.3 9.7a.996.996 0 0 0 0-1.41c-.39-.39-1.03-.39-1.42 0z' fill='%23fff'/%3E %3C/svg%3E");
+  }
+
+
+
+
+
+
+
+    span,
+    img {
+      vertical-align: middle;
+      font-size: 120%;
+      font-weight: bold;
+    }
+  
+    ul {
+      padding: 0;
+      list-style-type: none;
+    }
+  
+    li {
+      border-bottom: solid rgb(138, 64, 7) 1px;
+    }
+  
+    li::before {
+      content: "\2022";
+      display: inline-block;
+      width: 1em;
+    }
+  
+    .lookbook {
+      position: static;
+    }
+  
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+  
+    td {
+      border-bottom: 1px solid black;
+      text-align: center;
+    }
+
+
+
+
+    {% for shoe in object_list %}
+    {% if shoe|getUserState:user == 'ordered' or shoe|getUserState:user == 'delivered' or shoe|getUserState:user == 'terminated' or shoe|getUserState:user == 'busy' %}
+
+      .in_service img {
+        content: attr(attribute);
+    position: relative;
+  	filter: grayscale(60%);
+    display: inline-block;
+  }
+      .in_service::after {
+
+        content: attr(attribute);
+    color: rgb(187, 0, 0);
+    text-align: center;
+    position: absolute;
+    top: 0%;
+    left: 0;
+    width: 100%;
+    transform: translate(0, -50%);
+    margin-top: 50%;
+  }
+
+  {% endif %}
+
+  {% if shoe|getUserState:user  == 'just finished' %}
+
+  .ordered img {
+  position: relative;
+  filter: grayscale(60%);
+  display: inline-block;
+  }
+  .ordered::after {
+
+  content: '{{ shoe|getUserState:user }}';
+  color: rgb(187, 0, 0);
+    text-align: center;
+    position: absolute;
+    top: 0%;
+    left: 0;
+    width: 100%;
+    transform: translate(0, -50%);
+    margin-top: 50%;
+  }
+
+  {% endif %}
+  {% endfor %}
+
+  body {
+    margin: 0;
+    font-family: Arial, Helvetica, sans-serif;
+  }
+  .topnav {
+    overflow: hidden;
+    background-color: #333;
+    display: flex;
+  }
+
+  .topnav a {
+    float: left;
+    color: #f2f2f2;
+    text-align: center;
+    padding: 14px 16px;
+    text-decoration: none;
+    font-size: 17px;
+  }
+
+  .topnav a.refresh {
+    /* accanto a "Close", alto quanto la barra; l'icona e' centrata in verticale (flex) */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 16px;
+  }
+  .topnav a.refresh .refresh-glyph {
+    display: block;
+    width: 28px;
+    height: 28px;
+    transform: scaleX(-1);  /* freccia antioraria, come il glifo originale */
+  }
+
+  /* Smartphone: stessa altezza della barra di shoe_list.html */
+  @media screen and (max-width: 600px) {
+    .topnav a { line-height: 18px; }
+  }
+
+  /* Solo touch: niente selezione del testo ne' callout al tocco prolungato */
+  @media (hover: none) and (pointer: coarse) {
+    html, body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+    img { -webkit-user-drag: none; }
+  }
+
+  /* Messaggio di lista vuota centrato nello schermo */
+  .empty-msg {
+    position: fixed; top: 0; right: 0; bottom: 0; left: 0;
+    display: flex; align-items: center; justify-content: center;
+    text-align: center; pointer-events: none;
+  }
+
+  .submit-bar {
+    display: block; width: 100%; box-sizing: border-box; margin-top: 10px;
+    border: none; border-radius: 0; background-color: #333; color: #f2f2f2;
+    font-family: inherit; font-size: 20px; padding: 18px 16px; text-align: center;
+    cursor: pointer; -webkit-appearance: none; appearance: none;
+  }
+  .submit-bar:hover, .submit-bar:active { background-color: #ddd; color: black; }
+
+  @media (hover: hover) {
+  .topnav a:hover {
+    background-color: #ddd;
+    color: black;
+  }
+  }
+  /* touch: evidenziato solo durante il tocco */
+  .topnav a:active {
+    background-color: #ddd;
+    color: black;
+  }
+
+  .topnav a.active {
+    background-color: #04AA6D;
+    color: white;
+  }
+  </style>
+</head>
+
+<body>
 <div class="topnav">
 <a href="/orders/" class="active">Orders</a>
 <a style="cursor: pointer;" onclick="windowClose();">Close</a>
-<a class="refresh" style="cursor: pointer;" onClick="window.location.reload();" aria-label="Refresh"><span class="refresh-glyph">&#x21ba;</span></a>
+<a class="refresh" style="cursor: pointer;" role="button" onClick="window.location.reload();" aria-label="Refresh"><svg class="refresh-glyph" viewBox="0 0 24 24" width="28" height="28" aria-hidden="true" focusable="false"><path fill="currentColor" d="M17.65 6.35A7.958 7.958 0 0 0 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0 1 12 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg></a>
 </div>
 
 
 
-<section class="lookbook">
+<div class="lookbook">
   
   {% if user.is_staff %}
   <form   action="{% url 'minicart' %}" method="post">
@@ -291,7 +319,7 @@ body {
  
     {% for form in shoe_formset %}
     {% with form.instance as shoe %}
-    ​
+    
     <tr>
       <td>
         <span style=" display: inline-block;"> Id: {{ shoe.pk }} </span>
@@ -305,10 +333,10 @@ body {
       {% if shoe.shoeimage_set.first.image|length == 0 %}
 
 
-      <img src="{% static 'ph.png' %}" style="width:100px;height:100px;">
+      <img alt="" src="{% static 'ph.png' %}" style="width:100px;height:100px;">
       {% else %}  
 
-        <img src="{{ shoe.shoeimage_set.first.image.url }}" style="width:100px;height:100px;">
+        <img alt="" src="{{ shoe.shoeimage_set.first.image.url }}" style="width:100px;height:100px;">
         {% endif %}  
       </td>
       
@@ -323,6 +351,7 @@ body {
         {{ form.id }}
         <div class="fieldWrapper">
           <details>
+          <summary>Details</summary>
           {{ form.cart_user }}
           </details>
         </div>
@@ -336,27 +365,21 @@ body {
         
           <div class="fieldWrapper">
             <details>
+            <summary>Details</summary>
             {{ form.urgent_user }}
             </details>
           </div>
         
       </td>
-
-      
-        
-           
-       
-        
+      <td></td>
     </tr>
-    ​
+    
     {% endwith %}
-    {% empty %}
-    <div class="empty-msg">Empty cart</div>
-    ​
     {% endfor %}
     
 
   </table>
+  {% if not shoe_formset.forms %}<div class="empty-msg">Empty cart</div>{% endif %}
   {% if object_list %}<input class="submit-bar" type="submit" value="Submit">{% endif %}
 
 </form>
@@ -395,17 +418,17 @@ body {
       {% if shoeimages|length == 0 %}
       {% if shoe|getUserState:user  == "in service" %}    
       <div class="in_service" style="position: relative; display: inline-block;">
-      <img src="{% static 'ph.png' %}" style="width:100px;height:100px; filter: grayscale(100%);">
+      <img alt="" src="{% static 'ph.png' %}" style="width:100px;height:100px; filter: grayscale(100%);">
       </div>
     {% endif %}  
     {% if shoe|getUserState:user == "ordered" or shoe|getUserState:user == 'delivered' or shoe|getUserState:user == "terminated" or shoe|getUserState:user == 'busy' %}
-      <div attribute="{{ shoe|getUserState:user }}" class="ordered" style="position: relative; display: inline-block;">
-      <img src="{% static 'ph.png' %}" style="width:100px;height:100px;">
+      <div data-state="{{ shoe|getUserState:user }}" class="ordered" style="position: relative; display: inline-block;">
+      <img alt="" src="{% static 'ph.png' %}" style="width:100px;height:100px;">
       </div>
     {% endif %}
     {% if not shoe|getUserState:user == "in service" and not shoe|getUserState:user == "ordered" and not shoe|getUserState:user == "delivered" and not shoe|getUserState:user == "terminated" and not shoe|getUserState:user == 'busy' %}
       <div style="position: relative;">
-      <img src="{% static 'ph.png' %}" style="width:100px;height:100px;">
+      <img alt="" src="{% static 'ph.png' %}" style="width:100px;height:100px;">
       </div>
     {% endif %}
 
@@ -417,20 +440,20 @@ body {
       {% if shoe|getUserState:user  == "in service" %}
       <div class="in_service" style="position: relative; display: inline-block;">
       {% for shoeimage in shoe.shoeimage_set.all|slice:":1" %}
-      <img src="{{ shoeimage.image.url }}" style="width:100px;height:100px; filter: grayscale(100%);">
+      <img alt="" src="{{ shoeimage.image.url }}" style="width:100px;height:100px; filter: grayscale(100%);">
       {% endfor %}
       {% endif %}
     </div>
     {% if shoe|getUserState:user == "ordered" or shoe|getUserState:user == 'delivered' or shoe|getUserState:user == "terminated" or shoe|getUserState:user == 'busy' %}
-    <div attribute="{{ shoe|getUserState:user }}" class="ordered" style="position: relative; display: inline-block;">
+    <div data-state="{{ shoe|getUserState:user }}" class="ordered" style="position: relative; display: inline-block;">
       {% for shoeimage in shoe.shoeimage_set.all|slice:":1" %}
-      <img src="{{ shoeimage.image.url }}" style="width:100px;height:100px;">
+      <img alt="" src="{{ shoeimage.image.url }}" style="width:100px;height:100px;">
       {% endfor %}
       {% endif %}
       {% if not shoe|getUserState:user == "in service" and not shoe|getUserState:user == "ordered" and not shoe|getUserState:user == "delivered" and not shoe|getUserState:user == "terminated" and not shoe|getUserState:user == 'busy' %}
       
         {% for shoeimage in shoe.shoeimage_set.all|slice:":1" %}
-        <img src="{{ shoeimage.image.url }}" style="width:100px;height:100px;">
+        <img alt="" src="{{ shoeimage.image.url }}" style="width:100px;height:100px;">
         {% endfor %}
         {% endif %}
    {% endif %}
@@ -439,9 +462,9 @@ body {
     {% if user.is_staff %}
       <td>
       {% for user in shoe.cart_user.all %}
-      <dl>
-      <dt style="text-align: center; color:rgb(87, 87, 87);font-size:12px; left: 0; right: 0;">{{ user }}</dt>
-      </dl>
+      <div class="cart-user">
+      <div style="text-align: center; color:rgb(87, 87, 87);font-size:12px; left: 0; right: 0;">{{ user }}</div>
+      </div>
       {% endfor %}
     </td>
     {% endif %}
@@ -456,12 +479,10 @@ body {
 
     
       
-      {% empty %}
-      <div class="empty-msg">No items</div>
-      
       {% endfor %}
       
     </table>
+  {% if not object_list %}<div class="empty-msg">No items</div>{% endif %}
     {% endif %}
     
     {% if not user.is_staff %}
@@ -471,12 +492,12 @@ body {
     <form method="POST" style="margin-top:6px" action="{% url 'order_list' %}">
       {% csrf_token %}
       <textarea name="message" placeholder="Notes..."></textarea>
-      <p><input class="submit-bar" type="submit" value="Order" /> </p>
+      <p><input class="submit-bar" type="submit" value="Order"> </p>
     </form>
     {% endif %}
     {% endif %}
     
-  </section>
+  </div>
   
   
   <script type="module">
@@ -533,17 +554,19 @@ body {
     }
   </script>
   
-  <script type="text/javascript">
+  <script>
     function pushParent() {
       window.opener.document.functionToBeCalledFromChildWindow('my task is over you can proceed');
     }
   </script>
 
-<script language="javascript" type="text/javascript">
+<script>
   function windowClose() {
   window.open('','_parent','');
   window.close();
   }
   </script>
-  
-  </html>
+<script>document.addEventListener("touchstart", function () {}, { passive: true });</script>
+</body>
+
+</html>

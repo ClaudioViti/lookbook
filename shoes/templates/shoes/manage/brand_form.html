@@ -1,6 +1,5 @@
 {% extends 'base.html' %}
-{% block content %}
-
+{% block head %}
 <style>
   #id_brand {
 	  max-height: 30rem;
@@ -43,7 +42,11 @@
   background-color: #04AA6D;
   color: white;
   }
-    </style>  
+    </style>
+{% endblock %}
+{% block content %}
+
+  
   
     <div class="topnav">
     <a style="cursor: pointer;" onclick="windowClose();">Close</a>
@@ -56,9 +59,9 @@
 <input style="margin-bottom: 4px; margin-left: 4px; margin-top:10px; display: inline-block; padding: 10px 14px; font-size: 11px; text-align: center; cursor: pointer; outline: none; color: #fff; background-color: #153b3b; border: none; border-radius: 7px; text-decoration: none;" name="name" type="submit" value="edit">
 <input style="margin-bottom: 4px; margin-left: 4px; margin-top:10px; display: inline-block; padding: 10px 14px; font-size: 11px; text-align: center; cursor: pointer; outline: none; color: #fff; background-color: #153b3b; border: none; border-radius: 7px; text-decoration: none;" name="name" type="submit" value="delete"></form>
 <form action="/brand/add/">
-    <input style="margin-bottom: 4px; margin-left: 4px; margin-top:10px; display: inline-block; padding: 10px 14px; font-size: 11px; text-align: center; cursor: pointer; outline: none; color: #fff; background-color: #153b3b; border: none; border-radius: 7px; text-decoration: none;" type="submit" value="Add Brand" />
+    <input style="margin-bottom: 4px; margin-left: 4px; margin-top:10px; display: inline-block; padding: 10px 14px; font-size: 11px; text-align: center; cursor: pointer; outline: none; color: #fff; background-color: #153b3b; border: none; border-radius: 7px; text-decoration: none;" type="submit" value="Add Brand">
 </form>
-<script language="javascript" type="text/javascript">
+<script>
   function windowClose() {
   window.open('','_parent','');
   window.close();

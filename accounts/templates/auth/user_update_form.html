@@ -1,9 +1,7 @@
 {% extends 'base.html' %}
 
-{% block content %}
-
-<html>
-    <style>
+{% block head %}
+<style>
         table {
         border-collapse:collapse
         }
@@ -40,17 +38,25 @@
   background-color: #04AA6D;
   color: white;
 }
-        </style>  
+        /* as_div al posto di as_p: l'help text della password contiene una <ul>, non valida dentro un <p>.
+           Stessi margini di prima (1em sopra e sotto ogni campo). */
+        form > div { margin: 1em 0; }
+        .page-title { font-size: 1.17em; margin: 1em 0; }  /* <h1> con l'aspetto che aveva <h3> */
+</style>
+{% endblock %}
+{% block content %}
+
+      
 
         <div class="topnav">
 <a style="cursor: pointer;" href="{% url 'shoe-list' %}" class="active">Home</a>
 
 </div>
 
-  <h3>Account update</h3>
+  <h1 class="page-title">Account update</h1>
   <form method="post">
     {% csrf_token %}
-    {{ form.as_p }}
+    {{ form.as_div }}
     <button type="submit">Submit</button>
   </form>
 {% endblock %}

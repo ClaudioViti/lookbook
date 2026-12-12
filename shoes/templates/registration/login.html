@@ -1,6 +1,19 @@
 <!DOCTYPE html>{% load static %}
-<html>
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no">
+<style>html { touch-action: pan-x pan-y; }</style>
+<script>
+(function () {
+  ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (n) {
+    document.addEventListener(n, function (e) { e.preventDefault(); });
+  });
+  document.addEventListener('touchmove', function (e) {
+    if (e.touches.length > 1) e.preventDefault();
+  }, { passive: false });
+})();
+</script>
 <style>
   head,
   body {
@@ -144,15 +157,80 @@
     }
   }
 </style>
+<style>
+  /* Smartphone: form a tutta larghezza, campi grandi (16px evita lo zoom automatico di iOS), link facili da toccare */
+  @media (max-width: 600px) {
+    .slider {
+      height: auto;
+      min-height: 100vh;
+      min-height: 100dvh;
+      box-sizing: border-box;
+      padding: 28px 20px 32px;
+    }
+    .slider > img {
+      display: block;
+      width: 84px;
+      height: auto;
+      margin: 0 auto 18px;
+    }
+    .slider > p {
+      color: #fff;
+      font-size: 17px;
+      line-height: 1.35;
+      margin: 0 0 20px;
+    }
+    .slider form { max-width: 380px; margin: 0 auto; }
+    .slider form table,
+    .slider form tbody,
+    .slider form tr,
+    .slider form td { display: block; width: 100%; box-sizing: border-box; }
+    .slider form td { text-align: left; padding: 0; }
+    .slider form td:nth-child(odd) { margin-top: 14px; }
+    .slider form label { display: block; color: #fff; font-size: 14px; margin-bottom: 6px; }
+    .slider form input[type="text"],
+    .slider form input[type="password"],
+    .slider form input[type="email"] {
+      display: block;
+      width: 100%;
+      box-sizing: border-box;
+      height: 46px;
+      padding: 0 14px;
+      font-size: 16px;
+      border: 1px solid rgba(0, 0, 0, .25);
+      border-radius: 8px;
+      background: #fff;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+    .slider form input[type="submit"] {
+      display: block !important;
+      width: 100%;
+      height: 48px;
+      margin-top: 22px !important;
+      font-size: 16px !important;
+      border-radius: 8px !important;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .slider form input[type="submit"]:active { background-color: #1d5252 !important; }
+    .slider > table { display: block; width: 100%; margin-top: 24px !important; }
+    .slider > table tbody { display: flex; flex-wrap: wrap; justify-content: center; }
+    .slider > table tr { display: contents; }
+    .slider > table td { display: block; }
+    .slider > table a {
+      display: inline-block;
+      padding: 12px 14px;
+      font-size: 14px !important;
+      color: #fff !important;
+      opacity: .85;
+    }
+  }
+</style>
 <link rel="icon" type="image/png" href="{% static 'favicon.svg' %}">
-<link rel="apple-touch-icon-precomposed" href="{% static 'non2.png' %}" />
+<link rel="apple-touch-icon-precomposed" href="{% static 'non2.png' %}">
+  <title>{% block title %}Login{% endblock %}</title>
+</head>
+<body>
 <div class="slider">
-
-  <head>
-    <title>{% block title %}{% endblock %}</title>
-  </head>
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-  <body>
     <img src="{% static 'favicon.png' %}" alt="Logo">
 
     {% block content %}
@@ -193,14 +271,14 @@
         <td><a style="text-align: center; color:rgb(87, 87, 87);font-size:12px; left: 0; right: 0;" href="{% url 'password_reset' %}">Lost password</a></td>
         <td><a style="text-align: center; color:rgb(87, 87, 87);font-size:12px; left: 0; right: 0;" href="{% url 'userfromemail' %}">Lost username</a></td>
         <td><a style="text-align: center; color:rgb(87, 87, 87);font-size:12px; left: 0; right: 0;" href="{% url 'signup' %}">Sign Up</a></td>
-        <td><a style="text-align: center; color:rgb(87, 87, 87);font-size:12px; left: 0; right: 0;" href="mailto: {{ admin_mail }}?subject=Login problem">Help</a></td>
+        <td><a style="text-align: center; color:rgb(87, 87, 87);font-size:12px; left: 0; right: 0;" href="mailto:{{ admin_mail }}?subject=Login%20problem">Help</a></td>
       </tr>
     </table>
 
     <script>document.body.addEventListener("submit", ev => ev.submitter.disabled = true);</script>
 
     {% endblock %}
-  </body>
 </div>
+</body>
 
 </html>

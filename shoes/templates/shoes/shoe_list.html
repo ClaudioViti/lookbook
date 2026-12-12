@@ -2,9 +2,11 @@
 {% load shoes_extras %}
 {% load page_querystring %}
 {% load thumbnail %}
-<html>
+<html lang="en">
 
 <head>
+  <meta charset="utf-8">
+  <title>Lookbook</title>
   <script type="module">
     const btn_close = document.querySelector('#btn_close');
     const btn_open = document.querySelector('#btn_open');
@@ -115,7 +117,7 @@
     }
   </script>
   <link rel="icon" type="image/png" href="{% static 'favicon.svg' %}">
-  <link rel="apple-touch-icon-precomposed" href="{% static 'non2.png' %}"/>
+  <link rel="apple-touch-icon-precomposed" href="{% static 'non2.png' %}">
   <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
   <style>
@@ -238,7 +240,7 @@ input, textarea, select {
 
 
 
-    .lookbook figcaption {
+    .lookbook .figcaption {
       position: static;
     }
     
@@ -281,7 +283,6 @@ input, textarea, select {
           background-color: rgb(255, 255, 255);
           {% endif %}
       
-      height: 100px;
       float: left;
       filter: grayscale(0%);
       transition: all 0.2s;
@@ -332,7 +333,7 @@ input, textarea, select {
       margin-left: 100%;
     }
     
-    dl {
+    :where(.specs) {
       display: block;
       margin-top: 0em;
       margin-bottom: 0em;
@@ -341,7 +342,7 @@ input, textarea, select {
       font-size: 80%;
     }
     
-    dt {
+    :where(.spec) {
       margin-left: 5px;
       
     }
@@ -437,8 +438,17 @@ input, textarea, select {
       text-align: left;
     }
     
+    @media (hover: hover) {
     .topnav a:hover,
     .dropdown:hover .dropbtn {
+      background-color: #555;
+      color: rgb(216, 158, 158);
+      cursor: pointer;
+    }
+    }
+    /* touch: evidenziato solo durante il tocco */
+    .topnav a:active,
+    .dropdown .dropbtn:active {
       background-color: #555;
       color: rgb(216, 158, 158);
       cursor: pointer;
@@ -454,7 +464,14 @@ input, textarea, select {
       mask: var(--gear) center / contain no-repeat;
     }
 
+    @media (hover: hover) {
     .dropdown-content a:hover {
+      background-color: #ddd;
+      color: black;
+    }
+    }
+    /* touch: evidenziato solo durante il tocco */
+    .dropdown-content a:active {
       background-color: #ddd;
       color: black;
     }
@@ -710,7 +727,7 @@ margin-top: 50%;
 #myTopnav > span {
   position: absolute;
   right: 3px;
-  writing-mode: lr;
+  writing-mode: horizontal-tb;
   top: 18px;
 }
 
@@ -720,12 +737,16 @@ margin-top: 50%;
 
 /* Logout: anche il contorno (il link che racchiude il bottone) e' verde, non del colore della barra */
 .topnav a.logout-item { background-color: #153b3b; }
+@media (hover: hover) {
 .topnav a.logout-item:hover { background-color: #1d5252; }
+}
+/* touch: evidenziato solo durante il tocco */
+.topnav a.logout-item:active { background-color: #1d5252; }
 
 @media  (max-width: 600px) {
   #myTopnav > span {
     right: 55px;
-    writing-mode:lr;
+    writing-mode: horizontal-tb;
     top:23px;
     transform: translateY(-50%);
   }
@@ -760,6 +781,57 @@ width: 320px;
    i <p> avevano i margini predefiniti del browser, il <div> di "Loading" no. */
 .page-load-status > * {
   margin: 0;
+}
+
+/* Indicatore "sto caricando gli elementi in alto": appena sotto la barra fissa, al centro. */
+.prev-loader {
+  position: fixed;
+  left: 50%;
+  top: 56px;                 /* aggiornato da JS in base all'altezza reale della barra */
+  z-index: 1;                /* sotto la barra (z-index 2) e i suoi menu */
+  width: 40px;
+  height: 40px;
+  margin-left: -20px;
+  border-radius: 50%;
+  background: rgba(51, 51, 51, 0.92);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transform: translateY(-12px);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  pointer-events: none;
+}
+.prev-loader.is-active {
+  opacity: 1;
+  transform: none;
+}
+.prev-loader__ring {
+  width: 22px;
+  height: 22px;
+  box-sizing: border-box;
+  border: 3px solid rgba(255, 255, 255, 0.25);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: prev-loader-spin 0.8s linear infinite;
+}
+@keyframes prev-loader-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* Spinner in fondo (al posto della scritta "Loading..."): stessa altezza di riga degli altri messaggi,
+   cosi' la pagina non "salta" quando viene sostituito da "No more shoes". */
+.bottom-loader__ring {
+  display: inline-block;
+  vertical-align: top;
+  width: 1.125em;
+  height: 1.125em;
+  box-sizing: border-box;
+  border: 3px solid rgba(0, 128, 0, 0.25);
+  border-top-color: green;
+  border-radius: 50%;
+  animation: prev-loader-spin 0.8s linear infinite;
 }
 {% else %}
 /* Barra di paginazione: a tutta larghezza, tema scuro come la barra in alto, pulsanti a pillola,
@@ -863,28 +935,55 @@ ul.pagination {
 }
 {% endif %}
 main { display: grid; place-content: center; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 
   </style>
+<style>
+
+:root {
+  --the-thing: 180px; /* Default value */
+}
+@media (max-width: 1000px) {
+:root {
+  --the-thing: 140px; /* Default value */
+}
+}
+
+img.reduce {  
+  width: var(--the-thing);
+}
+
+/* Default values for screens > 1000px */
+.small .reduce { width: 180px; }
+.large .reduce { width: 280px; }
+
+@media (max-width: 1000px) {
+  /* Screens <= 1000px */
+  .small .reduce { width: 140px; }
+  .large .reduce { width: 300px; }  
+}
+
+</style>
 </head>
 
 <body>
   <header>
     <div class="topnav" id="myTopnav">
       <a href="/" class="active">Reset</a>
-      <a name="closeMenu" id="btn_close">Fold</a>
-      <a name="closeMenu" id="btn_open">Unfold</a>
+      <a data-menu="close" id="btn_close">Fold</a>
+      <a data-menu="close" id="btn_open">Unfold</a>
       {% if user.is_staff %}
-      <a name="closeMenu" onclick="openAdminCartChild()">Cart</a>
+      <a data-menu="close" onclick="openAdminCartChild()">Cart</a>
       {% endif %}
       {% if not user.is_staff %}
-      <a name="closeMenu" onclick="openCartChild()">Cart</a>
+      <a data-menu="close" onclick="openCartChild()">Cart</a>
       {% endif %}
-      <a name="closeMenu" onclick="openFavChild()">Favourite</a>
+      <a data-menu="close" onclick="openFavChild()">Favourite</a>
 
-      <a name="closeMenu" href="{% url 'manage' %}">Manage view</a>
+      <a data-menu="close" href="{% url 'manage' %}">Manage view</a>
 
-      <a name="closeMenu" href="{% static 'guide.html' %}" target="_blank">Guide</a>
-      <a name="closeMenu" href="{% url 'UserUpdate' %}">Account</a>
+      <a data-menu="close" href="{% static 'guide.html' %}" target="_blank">Guide</a>
+      <a data-menu="close" href="{% url 'UserUpdate' %}">Account</a>
       
       <div class="dropdown" tabindex="0">
         <input type="checkbox" id="menu-toggler-filter" style="display:none">
@@ -898,7 +997,7 @@ main { display: grid; place-content: center; }
           <form action="/" method="get">
             
             <div class="fieldWrapper">
-              <label for="{{ order_form.id_for_label }}">Order</label>
+              <label for="{{ order_form.order.id_for_label }}">Order</label>
               {{ order_form.order }}
             </div>
             <div class="fieldWrapper">
@@ -926,11 +1025,11 @@ main { display: grid; place-content: center; }
               {{ form.toe }}
             </div>
             <div class="fieldWrapper">
-              <label for="{{ form.season.heel_kind }}">Heel</label>
+              <label for="{{ form.heel_kind.id_for_label }}">Heel</label>
               {{ form.heel_kind }}
             </div>
             <div class="fieldWrapper">
-              <label for="{{ form.season.brand }}">Brand</label>
+              <label for="{{ form.brand.id_for_label }}">Brand</label>
               {{ form.brand }}
             </div>
             <div class="fieldWrapper">
@@ -954,7 +1053,7 @@ main { display: grid; place-content: center; }
               {{ form.favourite }}
             </div>
             <div class="fieldWrapper">
-              <label for="{{ form.id_for_label }}">Id</label>
+              <label for="{{ form.id.id_for_label }}">Id</label>
               {{ form.id }}
             </div>
             <input style="margin-bottom: 4px; margin-left: 4px; margin-top:10px; display: inline-block; padding: 10px 15px; font-size: 12px; text-align: center; cursor: pointer; outline: none; color: #fff; background-color: #153b3b; border: none; border-radius: 7px; text-decoration: none;" type="submit" value="Apply">
@@ -964,12 +1063,13 @@ main { display: grid; place-content: center; }
           
         </div>
       </div>
-      <a name="closeMenu" onclick="openContactChild()">Contact</a>
-      <a name="closeMenu" class="logout-item"><form method="POST" action="{% url 'logout' %}"><button style="display: inline-block; font-size: 17px; font-family: inherit; padding: 0; text-align: center; cursor: pointer; outline: none; color: inherit; background-color: inherit; border: none; border-radius: 7px; text-decoration: none;" type="submit">Logout</button>{% csrf_token %}</form></a>
+      <a data-menu="close" onclick="openContactChild()">Contact</a>
+      <a data-menu="close" class="logout-item" onclick="document.getElementById('logout-form').submit()">Logout</a>
+      <form id="logout-form" method="POST" action="{% url 'logout' %}" hidden>{% csrf_token %}</form>
 
 
-      <a name="closeMenu" onclick="compressItems()">+</a>
-      <a name="closeMenu" onclick="uncompressItems()">-</a>
+      <a data-menu="close" onclick="uncompressItems()">+</a>
+      <a data-menu="close" onclick="compressItems()">-</a>
 
 
 
@@ -1054,9 +1154,9 @@ main { display: grid; place-content: center; }
       }
     })
     window.addEventListener('click', (event) => {
-  const element_name = event.target.name;
+  const element_name = event.target.dataset && event.target.dataset.menu;
   console.log(element_name)
-  if(element_name == "closeMenu") {
+  if(element_name == "close") {
     document.getElementById("myTopnav").classList.remove('responsive');
     document.getElementById("menu-toggler-filter").checked = false;
     document.getElementById("menu-toggler-gear").checked = false;
@@ -1071,6 +1171,12 @@ main { display: grid; place-content: center; }
 
     ['menu-toggler-filter', 'menu-toggler-gear'].forEach(function (id) {
       document.getElementById(id).addEventListener('change', function () {
+        // Aprendo un menu si chiude l'altro (Filter <-> ingranaggio).
+        if (this.checked) {
+          ['menu-toggler-filter', 'menu-toggler-gear'].forEach(function (other) {
+            if (other !== id) document.getElementById(other).checked = false;
+          });
+        }
         if (!this.checked || !phoneQuery.matches) return;
         var label = document.querySelector('label[for="' + id + '"]');
         if (!label) return;
@@ -1084,7 +1190,8 @@ main { display: grid; place-content: center; }
 
   </script>
   <main>
-    <section class="lookbook">
+    <h1 class="visually-hidden">Lookbook</h1>
+    <div class="lookbook">
       {% for shoe in object_list %}
       
       
@@ -1101,17 +1208,18 @@ main { display: grid; place-content: center; }
                   {% for shoeimage in shoeimages %}
                   
                 
-                  <img src="{% thumbnail shoeimage.image 200x200 crop %}" style="filter: grayscale(100%); opacity:0.4;" class="reduce">
+                  <img alt="" src="{% thumbnail shoeimage.image 200x200 crop %}" style="filter: grayscale(100%); opacity:0.4;" class="reduce">
                 {% endfor %}
               </div>
             {% endif %}
             
             {% if shoe|getUserState:user == "ordered" or shoe|getUserState:user == 'delivered' or shoe|getUserState:user == "terminated" or shoe|getUserState:user == 'busy' %}
-              <div attribute="{{ shoe|getUserState:user }}" class="ordered" style="position: relative;">
+              <div data-state="{{ shoe|getUserState:user }}" class="ordered" style="position: relative;">
                 {% for shoeimage in shoeimages %}
 
-                <img src="{% thumbnail shoeimage.image 200x200 crop %}" style="filter: grayscale(100%); opacity:0.4;" class="reduce">
+                <img alt="" src="{% thumbnail shoeimage.image 200x200 crop %}" style="filter: grayscale(100%); opacity:0.4;" class="reduce">
               {% endfor %}
+            </div>
             {% endif %}
 
           </div>
@@ -1119,63 +1227,58 @@ main { display: grid; place-content: center; }
           {% if not shoe|getUserState:user == "in service" and not shoe|getUserState:user == "ordered" and not shoe|getUserState:user == "delivered" and not shoe|getUserState:user == "terminated" and not shoe|getUserState:user == 'busy' %}
           <div class="flip">
             {% for shoeimage in shoeimages %}
-          <img src="{% thumbnail shoeimage.image 200x200 crop %}" class="reduce">
+          <img alt="" src="{% thumbnail shoeimage.image 200x200 crop %}" class="reduce">
             {% endfor %}
+            </div>
             {% endif %}
-          
-        </div>
         {% elif shoeimages|length == 0 %}
         {% if shoe|getUserState:user  == "in service" %}    
         <div class="in_service" style="position: relative;">
-        <img src="{% static 'ph.png' %}" style="filter: grayscale(100%); opacity:0.4;" class="reduce">
+        <img alt="" src="{% static 'ph.png' %}" style="filter: grayscale(100%); opacity:0.4;" class="reduce">
         </div>
       {% endif %}  
       {% if shoe|getUserState:user == "ordered" or shoe|getUserState:user == "delivered" or shoe|getUserState:user == "terminated" or shoe|getUserState:user == 'busy' %}
-        <div attribute="{{ shoe|getUserState:user }}" class="ordered" style="position: relative;">
-        <img src="{% static 'ph.png' %}" style="filter: grayscale(100%); opacity:0.4;" class="reduce">
+        <div data-state="{{ shoe|getUserState:user }}" class="ordered" style="position: relative;">
+        <img alt="" src="{% static 'ph.png' %}" style="filter: grayscale(100%); opacity:0.4;" class="reduce">
         </div>
       {% endif %}
       {% if not shoe|getUserState:user == "in service" and not shoe|getUserState:user == "ordered" and not shoe|getUserState:user == "delivered" and not shoe|getUserState:user == "terminated" and not shoe|getUserState:user == 'busy' %}
         <div style="position: relative;">
-        <img src="{% static 'ph.png' %}" class="reduce">
+        <img alt="" src="{% static 'ph.png' %}" class="reduce">
         </div>
       {% endif %}
       {% else %}
-          </div>
-          
-          
-          
           {% if shoe|getUserState:user  == "in service" %}
           <div class="in_service" style="position: relative;">
-          <img src="{% thumbnail shoeimages.0.image 200x200 crop %}" style="filter: grayscale(100%); opacity:0.4;" class="reduce">
+          <img alt="" src="{% thumbnail shoeimages.0.image 200x200 crop %}" style="filter: grayscale(100%); opacity:0.4;" class="reduce">
         </div>
             {% endif %}
             {% if shoe|getUserState:user == "ordered" or shoe|getUserState:user == "delivered" or shoe|getUserState:user == "terminated" or shoe|getUserState:user == 'busy' %}
-            <div attribute="{{ shoe|getUserState:user }}" class="ordered" style="position: relative;">
-            <img src="{% thumbnail shoeimages.0.image 200x200 crop %}" style="filter: grayscale(100%); opacity:0.4;" class="reduce">
+            <div data-state="{{ shoe|getUserState:user }}" class="ordered" style="position: relative;">
+            <img alt="" src="{% thumbnail shoeimages.0.image 200x200 crop %}" style="filter: grayscale(100%); opacity:0.4;" class="reduce">
           </div>
             {% endif %}
             {% if not shoe|getUserState:user == "in service" and not shoe|getUserState:user == "ordered" and not shoe|getUserState:user == "delivered" and not shoe|getUserState:user == "terminated" and not shoe|getUserState:user == 'busy' %}
-          <img src="{% thumbnail shoeimages.0.image 200x200 crop %}" class="reduce">
+          <img alt="" src="{% thumbnail shoeimages.0.image 200x200 crop %}" class="reduce">
            {% endif %}
           
           {% endif %}
           {% endwith %}
           
-          <figcaption>
+          <div class="figcaption">
             
             {% if dark_mode %}
-            <header style="background-color: rgb(37, 37, 37); color: rgb(255, 255, 255); font-family: Georgia, serif;"> Id: {{ shoe.pk }} </header>
-            <a style="color: rgb(255, 255, 255);">
+            <h2 style="margin: 0; font: inherit; background-color: rgb(37, 37, 37); color: rgb(255, 255, 255); font-family: Georgia, serif;"> Id: {{ shoe.pk }} </h2>
+            <span style="color: rgb(255, 255, 255);">
           {% else %}
-          <header style="font-family: Georgia, serif;"> Id: {{ shoe.pk }} </header>
-          <a style="color: rgb(37, 37, 37);">
+          <h2 style="margin: 0; font: inherit; font-family: Georgia, serif; background-color: rgb(255, 255, 255); color: rgb(5, 3, 3);"> Id: {{ shoe.pk }} </h2>
+          <span style="color: rgb(37, 37, 37);">
           {% endif %}
           {% if not shoe|getUserState:user == "in service" and not shoe|getUserState:user == "ordered" and not shoe|getUserState:user == "delivered" and not shoe|getUserState:user == "terminated" and not shoe|getUserState:user == 'busy' %}
             &#128092;<input name="cart" type="checkbox" value="{{ shoe.id }}" {% if shoe.pk in cart_ids %}checked{% endif %} onchange="refreshPage()">
             {% endif %}
             &#9733;<input name="favourite" type="checkbox" value="{{ shoe.id }}" {% if shoe.pk in favourite_ids %}checked{% endif %} onchange="refreshPage()">
-          </a>
+          </span>
           <br>
             <button style="display: inline-block; padding: 10px 14px; font-size: 11px; text-align: center; cursor: pointer; outline: none; color: #fff; background-color: #153b3b; border: none; border-radius: 7px; text-decoration: none;" class="show">Details</button>
             <button style="margin-top: 4px; display: inline-block; padding: 10px 14px; font-size: 11px; text-align: center; cursor: pointer; outline: none; color: #fff; background-color: #153b3b; border: none; border-radius: 7px; text-decoration: none;"
@@ -1184,42 +1287,42 @@ main { display: grid; place-content: center; }
         
           
           <div class="modal">
-            <dl>
-              <dt style="margin-top: 5px;"> <b>Model:</b> {{ shoe.model }} </dt>
-              <dt> <b>SKU:</b> {{ shoe.sku }} </dt>
-              <dt> <b>Toe:</b> {{ shoe.toe }} </dt>
-              <dt> <b>Slingback:</b> {{ shoe.slingback }} </dt>
-              <dt> <b>Platform:</b> {{ shoe.platform }} </dt>
-              <dt> <b>Style:</b> {{ shoe.style }} </dt>
-              <dt> <b>Brand:</b> {{ shoe.brand }} </dt>
-              <dt> <b>Color:</b> {{ shoe.color }} </dt>
-              <dt> <b>Size:</b> {{ shoe.size }} EU </dt>
-              <dt> <b>Heel:</b> {{ shoe.heel_height }} mm </dt>
-              <dt> <b>Plateau:</b> {{ shoe.plateau_height }} mm </dt>
-              <dt> <b>Real heel:</b> {{ shoe.real_heel }} mm </dt>
-              <dt> <b>Hell kind:</b> {{ shoe.heel_kind }} </dt>
-              <dt> <b>Sole material:</b> {{ shoe.sole_material }} </dt>
-              <dt> <b>Lining material:</b> {{ shoe.lining_material }} </dt>
-              <dt> <b>Upper material:</b> {{ shoe.upper_material }} </dt>
-              <dt> <b>Year:</b> {{ shoe.year }} </dt>
-              <dt> <b>Season:</b> {{ shoe.season }} </dt>
-              <dt> <b>Comfort:</b> {{ shoe.comfort }}/5 </dt>
-              <dt> <b>Plant fit:</b> {{ shoe.plant_fit }} </dt>
-              <dt> <b>State:</b> {{ shoe.state }} </dt>
-              <dt> <b>Available:</b> {{ shoe.available }} </dt>
-              <dt> <b>Info:</b> {{ shoe.info }} </dt>
-              <dt> <b>Price:</b> {{ shoe.price }} € </dt>
-              <dt> <b>Favourite:</b> {{ shoe.favourite }} </dt>
-              <dt style="margin-bottom: 5px;"> <b>Cart:</b> {{ shoe.cart }} </dt>
-            </dl>
+            <div class="specs">
+              <div class="spec" style="margin-top: 5px;"> <b>Model:</b> {{ shoe.model }} </div>
+              <div class="spec"> <b>SKU:</b> {{ shoe.sku }} </div>
+              <div class="spec"> <b>Toe:</b> {{ shoe.toe }} </div>
+              <div class="spec"> <b>Slingback:</b> {{ shoe.slingback }} </div>
+              <div class="spec"> <b>Platform:</b> {{ shoe.platform }} </div>
+              <div class="spec"> <b>Style:</b> {{ shoe.style }} </div>
+              <div class="spec"> <b>Brand:</b> {{ shoe.brand }} </div>
+              <div class="spec"> <b>Color:</b> {{ shoe.color }} </div>
+              <div class="spec"> <b>Size:</b> {{ shoe.size }} EU </div>
+              <div class="spec"> <b>Heel:</b> {{ shoe.heel_height }} mm </div>
+              <div class="spec"> <b>Plateau:</b> {{ shoe.plateau_height }} mm </div>
+              <div class="spec"> <b>Real heel:</b> {{ shoe.real_heel }} mm </div>
+              <div class="spec"> <b>Hell kind:</b> {{ shoe.heel_kind }} </div>
+              <div class="spec"> <b>Sole material:</b> {{ shoe.sole_material }} </div>
+              <div class="spec"> <b>Lining material:</b> {{ shoe.lining_material }} </div>
+              <div class="spec"> <b>Upper material:</b> {{ shoe.upper_material }} </div>
+              <div class="spec"> <b>Year:</b> {{ shoe.year }} </div>
+              <div class="spec"> <b>Season:</b> {{ shoe.season }} </div>
+              <div class="spec"> <b>Comfort:</b> {{ shoe.comfort }}/5 </div>
+              <div class="spec"> <b>Plant fit:</b> {{ shoe.plant_fit }} </div>
+              <div class="spec"> <b>State:</b> {{ shoe.state }} </div>
+              <div class="spec"> <b>Available:</b> {{ shoe.available }} </div>
+              <div class="spec"> <b>Info:</b> {{ shoe.info }} </div>
+              <div class="spec"> <b>Price:</b> {{ shoe.price }} € </div>
+              <div class="spec"> <b>Favourite:</b> {{ shoe.favourite }} </div>
+              <div class="spec" style="margin-bottom: 5px;"> <b>Cart:</b> {{ shoe.cart }} </div>
+            </div>
           </div>
-        </figcaption>
+        </div>
       
     </article>
     {% empty %}
     <p style="margin-left: auto; margin-right: auto;">No matches found</p>
     {% endfor %}
-  </section>
+  </div>
 </main>
 
 {% if infinite_scroll %}
@@ -1232,8 +1335,10 @@ main { display: grid; place-content: center; }
 <a class="pagination__next" href="?{{ PageQuerystringNext.urlencode }}" hidden>Next</a>
 {% endif %}
 
+<div class="prev-loader" role="status" aria-label="Loading previous shoes" aria-hidden="true"><span class="prev-loader__ring"></span></div>
+
 <div class="page-load-status">
-  <div class="infinite-scroll-request loader-ellips" style="display: none;">Loading...</div>
+  <div class="infinite-scroll-request" role="status" style="display: none;"><span class="bottom-loader__ring"></span><span class="visually-hidden">Loading...</span></div>
   <p class="infinite-scroll-last" style="display: none;">No more shoes</p>
   <p class="infinite-scroll-error" style="display: none;">Unable to load more shoes</p>
 </div>
@@ -1386,12 +1491,39 @@ main { display: grid; place-content: center; }
 
     // --- Direzione "in alto": caricamento manuale del blocco precedente ---------------------
 
+    // Indicatore di caricamento in alto, appena sotto la barra di navigazione.
+    var prevLoader = document.querySelector('.prev-loader');
+    var prevLoaderShownAt = 0;
+    var prevLoaderTimer = null;
+    var PREV_LOADER_MIN_MS = 400;   // visibile abbastanza a lungo da essere notato anche con rete veloce
+
+    function showPrevLoader() {
+      if (!prevLoader) return;
+      var nav = document.querySelector('.topnav');
+      if (nav) prevLoader.style.top = (nav.getBoundingClientRect().bottom + 10) + 'px';
+      clearTimeout(prevLoaderTimer);
+      prevLoaderShownAt = Date.now();
+      prevLoader.classList.add('is-active');
+      prevLoader.setAttribute('aria-hidden', 'false');
+    }
+
+    function hidePrevLoader() {
+      if (!prevLoader) return;
+      var wait = Math.max(0, PREV_LOADER_MIN_MS - (Date.now() - prevLoaderShownAt));
+      clearTimeout(prevLoaderTimer);
+      prevLoaderTimer = setTimeout(function () {
+        prevLoader.classList.remove('is-active');
+        prevLoader.setAttribute('aria-hidden', 'true');
+      }, wait);
+    }
+
     function loadPrevious() {
       var list = blocks();
       if (loadingPrev || !list.length || list[0].page <= 1) return;
       if (infScroll && infScroll.isLoading) return;
 
       loadingPrev = true;
+      showPrevLoader();
       var page = list[0].page - 1;
       // Sospendo la libreria finche' il blocco precedente non e' stato inserito.
       if (infScroll) { infScroll.destroy(); infScroll = null; }
@@ -1428,6 +1560,7 @@ main { display: grid; place-content: center; }
         })
         .then(function () {
           loadingPrev = false;
+          hidePrevLoader();
           ensureForward();   // il blocco piu' nuovo e' cambiato: riallineo la libreria
           quiet();
         });
@@ -1559,7 +1692,6 @@ main { display: grid; place-content: center; }
   {% endif %}
 {% endif %}
 
-</body>
 <script>
   
   var childwin;
@@ -1623,35 +1755,7 @@ main { display: grid; place-content: center; }
   });
   
   </script>
+<script>document.addEventListener("touchstart", function () {}, { passive: true });</script>
+</body>
 
-<style>
-
-:root {
-  --the-thing: 180px; /* Default value */
-}
-@media (max-width: 1000px) {
-:root {
-  --the-thing: 140px; /* Default value */
-}
-}
-
-img.reduce {  
-  width: var(--the-thing);
-}
-
-/* Default values for screens > 1000px */
-.small .reduce { width: 180px; }
-.large .reduce { width: 280px; }
-
-@media (max-width: 1000px) {
-  /* Screens <= 1000px */
-  .small .reduce { width: 140px; }
-  .large .reduce { width: 300px; }  
-}
-
-</style>
-
-
-  
-  </html>
-  
+</html>

@@ -1,8 +1,6 @@
 {% extends 'base.html' %}
 {% load static %}
-{% block content %}
-{% load thumbnail %}
-
+{% block head %}
 <style>
 
 
@@ -166,7 +164,14 @@ input::file-selector-button {
   border-radius: 7px;
   text-decoration: none;
 }
+.field-row { margin: 1em 0; }
+.field-row > div { margin-top: 1em; }
     </style>
+{% endblock %}
+{% block content %}
+{% load thumbnail %}
+
+
   
     <div class="topnav">
     <a href="{% url 'manage' %}?{{ request.GET.urlencode }}" class="active">Back</a>
@@ -185,11 +190,11 @@ input::file-selector-button {
     <div>
       <br>
       {% if shoeimages %}
-      <summary>Images</summary>
+      <div>Images</div>
       {% endif %}
       <br><br><br>
     {% for shoeimage in shoeimages %}
-<img src="{% thumbnail shoeimage.image 500x500 crop %}"
+<img alt="" src="{% thumbnail shoeimage.image 500x500 crop %}"
     style="width:300px;height:300px;display: inline-block;">
 {% endfor %}
     </div>
@@ -201,24 +206,21 @@ input::file-selector-button {
     padding: 8px 12px;
     cursor: pointer;">
       <summary>Model help</summary>
-      <img src="{% static 'models.png' %}">
+      <img alt="" src="{% static 'models.png' %}">
     </details>
     {% for field in form %}
-    <p>  
+    <div class="field-row">
       {{ field.label_tag }} {{ field }}
     {% if field.name == 'brand' %}
-      <button style="margin-bottom: 4px; margin-left: 4px; margin-top:10px; display: inline-block; padding: 10px 14px; font-size: 11px; text-align: center; cursor: pointer; outline: none; color: #fff; background-color: #153b3b; border: none; border-radius: 7px; text-decoration: none;" type="button" onClick="handleClick()" class=reload>&#x21bb;</button>
-      <a style="display: inline-block; margin-top: 2px" href="/brand/?{{ request.GET.urlencode }}" target=”_blank” class="active"><button style="margin-bottom: 4px; margin-left: 4px; margin-top:10px; display: inline-block; padding: 10px 14px; font-size: 11px; text-align: center; cursor: pointer; outline: none; color: #fff; background-color: #153b3b; border: none; border-radius: 7px; text-decoration: none;" type="button" type="submit">Manage Brands</button>     
-      </a>
+      <button style="margin-bottom: 4px; margin-left: 4px; margin-top:10px; display: inline-block; padding: 10px 14px; font-size: 11px; text-align: center; cursor: pointer; outline: none; color: #fff; background-color: #153b3b; border: none; border-radius: 7px; text-decoration: none;" type="button" onClick="handleClick()" class="reload">&#x21bb;</button>
+      <a style="display: inline-block; margin-top: 12px; margin-bottom: 4px; margin-left: 4px; padding: 10px 14px; font-family: Arial, Helvetica, sans-serif; font-size: 11px; line-height: normal; text-align: center; cursor: pointer; outline: none; color: #fff; background-color: #153b3b; border: none; border-radius: 7px; text-decoration: none;" href="/brand/?{{ request.GET.urlencode }}" target="_blank" class="active">Manage Brands</a>
       {% endif %}
-    </p>
+    </div>
     {% endfor %}
     {{ formset.management_form }}
-    <table>
-        {% for imageform in formset %}
-          {{ imageform }}
-        {% endfor %}
-    </table>
+    {% for imageform in formset %}
+      {{ imageform }}
+    {% endfor %}
     <input style="margin-bottom: 4px; margin-left: 4px; margin-top:10px; display: inline-block; padding: 10px 14px; font-size: 11px; text-align: center; cursor: pointer; outline: none; color: #fff; background-color: #153b3b; border: none; border-radius: 7px; text-decoration: none;" type="submit" value="Save">
 </form>
 
