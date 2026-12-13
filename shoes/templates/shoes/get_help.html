@@ -1,8 +1,13 @@
-{% load static %}
-<link rel="icon" type="image/png" href="{% static 'favicon.svg' %}">
-<link rel="apple-touch-icon-precomposed" href="{% static 'non2.png' %}"/>
+{% load static %}<!DOCTYPE html>
+<html lang="en">
 
-<style>
+<head>
+  <meta charset="utf-8">
+  <title>Help</title>
+  <link rel="icon" type="image/png" href="{% static 'favicon.svg' %}">
+  <link rel="apple-touch-icon-precomposed" href="{% static 'non2.png' %}">
+
+  <style>
   table {
   border-collapse:collapse
   }
@@ -39,9 +44,14 @@ color: black;
 background-color: #04AA6D;
 color: white;
 }
-  </style>  
+  /* Con il DOCTYPE (standards mode) la textarea non e' piu' border-box di default e lascia lo spazio sotto la riga: ripristinato il layout di prima */
+  textarea { box-sizing: border-box; vertical-align: top; }
+  </style>
+</head>
 
-  <div class="topnav">
+<body>
+
+<div class="topnav">
   <a style="cursor: pointer;" onclick="windowClose();" class="active">Close</a>
 
 </div>
@@ -50,7 +60,7 @@ color: white;
 <form method="POST" style="margin-top:6px" action="{% url 'contact' %}">
     {% csrf_token %}
     <textarea style="width: 350px; height: 500px;" name="message" placeholder="text:"></textarea>
-    <p><input style="display: inline-block; padding: 10px 14px; font-size: 11px; text-align: center; cursor: pointer; outline: none; color: #fff; background-color: #153b3b; border: none; border-radius: 7px; text-decoration: none;" type="submit" value="Send message" /> </p>
+    <p><input style="display: inline-block; padding: 10px 14px; font-size: 11px; text-align: center; cursor: pointer; outline: none; color: #fff; background-color: #153b3b; border: none; border-radius: 7px; text-decoration: none;" type="submit" value="Send message"> </p>
   </form>
 
   <script>
@@ -59,3 +69,5 @@ color: white;
     window.close();
     }
     </script>
+</body>
+</html>
